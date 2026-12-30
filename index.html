@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"><title>寻句 · 台词检索</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#15171b;font:16px/1.6 "Microsoft YaHei",sans-serif}header,.bar,label,button,b{display:flex;align-items:center}header,.bar{justify-content:space-between}header{background:white;padding:0 3%;height:60px;border-bottom:1px solid #ddd;font-size:15px}b{margin-right:auto;font-size:26px;letter-spacing:2px}i{background:#ff7564;width:6px;height:19px;transform:skew(-32deg);border-radius:2px;box-shadow:10px 0 #ff7564,20px 0 #ff7564;margin:0 40px 0 6px}header span:before{content:"";display:inline-block;background:#22bb51;border-radius:50%;width:9px;height:9px;margin-right:9px}header button{margin-left:24px;border-left:1px solid #ccc;padding:0 0 0 24px;border-radius:0}main{width:82%;max-width:1220px;margin:42px auto}h1{font-size:36px;line-height:1.4;margin:0}.bar{color:#474c58;font-size:18px;gap:12px}h1{color:#111}button,input{font:inherit;color:#111;border:none;background:none;min-width:0}button{cursor:pointer;gap:10px;justify-content:center;border-radius:10px;white-space:nowrap}button:hover{background:#edf0f3}button:disabled{opacity:.5;cursor:default}#add{color:white;background:#fa6959;padding:11px 27px;font-weight:bold;align-self:end}#add:hover{background:#db5041}label,#list,#save,dialog{background:white;border:1px solid #ccd0d5;border-radius:11px}label{padding:9px 16px;margin:34px 0 26px;color:#676f79;gap:14px}label:focus-within{border-color:#4575de}input{flex:1;outline:none;font-size:22px}svg{width:22px;height:22px;flex:none}label svg{width:27px;height:27px}#save{border-color:#9fa4ac;padding:7px 19px;font-size:16px}#save:hover{background:#fafafa}#list{margin-top:18px;overflow:hidden}.row{display:grid;grid-template-columns:24% 18% 1fr 11%;align-items:center;padding:10px 0;border-top:1px solid #dddfe4;overflow-wrap:anywhere}.row>*{padding:0 22px}.row>*:last-child{justify-self:center;padding:6px}.head{background:#fafbfc;border:none;font-weight:bold}.name{display:flex;align-items:center;gap:12px}.name svg,.row button{color:#515966}time{font:17px Consolas,monospace;color:#165bd8}small{display:block;color:#646a73;font-size:15px;line-height:1.8}mark{background:#ffd4b4;border-radius:3px}dialog{max-width:min(480px,92vw);padding:28px}dialog::backdrop{background:#13233955}dialog button,#more{margin:auto;padding:8px 18px;background:#eef1f6}#note{color:#a53a26;overflow-wrap:anywhere}p{margin:16px} [hidden]{display:none}
+@media(max-width:900px){main{width:93%;margin:22px auto}.row{grid-template-columns:1fr auto auto;font-size:15px}.row>*{padding:0 9px}.head{display:none}.line{grid-area:2/1/3/4}.bar,header,#save{font-size:14px}h1{font-size:27px}#add,#save{padding:8px 10px;gap:4px}time{font-size:13px}label{margin:20px 0}header button{margin-left:10px;padding-left:10px}small{font-size:13px}.name svg{display:none}}
+header a{color:#174ca8;text-decoration:none;margin-left:20px}footer{margin:24px 0;color:#505766}footer a{color:#174ca8}@media(max-width:620px){header span{display:none}header a{margin-left:8px}} </style>
+<header><b><i></i>寻句</b><span>本地处理</span><button onclick="help.showModal()">使用说明</button><a href="https://afdian.com/a/xunjuTools" target="_blank" rel="noopener noreferrer">爱发电主页</a></header>
+<main><div class="bar"><div><h1>台词检索</h1>选择一份 SRT 或 VTT 字幕，在本机试搜台词。</div><button id="add" onclick="pick.click()">＋ 导入字幕</button></div>
+<input type=file hidden accept=".srt,.vtt" id="pick">
+<label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><path d="M16 16l7 7"/></svg><input id="q" value="夏天" aria-label="搜索台词" placeholder="输入关键词，多个词用 | 分隔"><button aria-label="清空" onclick="q.value='';render();q.focus()">×</button></label>
+<div id="note" role="status"></div><div class="bar"><span id="stats"></span><button id="save"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><path d="M12 2v14m-6-6 6 6 6-6M3 15v6h18v-6"/></svg>导出 CSV</button></div>
+<div id="list"></div><button id="more" onclick="page()">显示更多</button><footer><strong>寻句工具箱 · 版本 1.0</strong><p style="margin:6px 0">我用 AI 辅助开发了这款字幕工具，让剪辑师能从一段对话找到原片时间码。试用版可搜索一个文件，示例 CSV 展示四条演示片段。完整版支持跨文件搜索和导出。仅处理现有字幕，不做语音转写。</p><a href="https://afdian.com/a/xunjuTools" rel="noopener noreferrer" target="_blank">在爱发电关注寻句工具箱或反馈问题</a></footer></main>
+<dialog id="help"><h2>寻句 · 试用版</h2><p>试用版可搜索单文件，CSV 仅供示例体验。完整版支持批量搜索和导出，详见寻句工具箱的爱发电主页，每次导入替换上一批。支持标准 UTF-8 字幕，单批最多 1 个文件，共 20 MB。刷新恢复示例。</p><p>用 | 分隔多个关键词，匹配任意一个。按单条字幕搜索，忽略英文大小写。留空显示全部。灰字是相邻字幕。</p><p>复制按钮提取文件名、时间范围和台词。示例 CSV 固定包含四条演示片段。完整版可导出自己的匹配结果。用表格软件导入时，请将时间列设为文本以保留毫秒。</p><button onclick="help.close()">知道了</button></dialog>
+<script>
+
+const [q,pick,stats,list,more,note,save,help,add]=['q','pick','stats','list','more','note','save','help','add'].map(id=>document.getElementById(id));
+let demo=true,files=[],hits=[],pos,rx;
+const examples=[
+['00:03:12,400','这个地方真的很安静。','我最喜欢的还是夏天的海风，特别舒服。','是啊，整个人都会放松下来。'],
+['00:07:26,840','你还记得去年吗？','就是那个夏天，我们第一次来这里。','当然记得，那时候天气特别好。'],
+['00:12:05,320','后来你为什么没再来？','因为那个夏天之后，我换了工作，变得很忙。','原来是这样。'],
+['00:18:47,960','那我们下次什么时候再来？','就定在这个夏天吧，去看更蓝的海。','好啊，这次一定提前安排。']];
+files=[0,1,2].map((n)=>examples.slice([0,2,3][n],[2,3,4][n]).map(([t,a,s,b])=>['海边日记 0'+(n+1)+'.srt',t,t.slice(0,6)+String(+t.slice(6,8)+3)+t.slice(8),a,s,b]));
+function parse(name,raw){
+const rows=[];
+for(const block of raw.trim().replace(/\r\n?/g,'\n').split(/\n[ \t]*\n+/)){
+const lines=block.split('\n');
+if(/^WEBVTT|^NOTE(?:\s|$)|^STYLE$|^REGION$/.test(lines[0]))continue;
+const i=lines[0].includes('-->')?0:1;
+const m=lines[i]?.trim().match(/^((?:\d{2,}:)?[0-5]\d:[0-5]\d[.,]\d{3})\s+-->\s+((?:\d{2,}:)?[0-5]\d:[0-5]\d[.,]\d{3})(?:\s.*)?$/);
+if(!m||lines.slice(i+1).some(l=>l.includes('-->')))throw Error();
+const fmt=t=>(t.length===9?'00:':'')+t.replace('.',',');
+const s=lines.slice(i+1).join(' ').replace(/<\/?(?:i|u|b|font|c|v|lang|ruby|rt)\b[^>]*>/gi,'').trim();
+if(s)rows.push([name,fmt(m[1]),fmt(m[2]),'',s,'']);
+}
+if(!rows.length)throw Error();
+rows.forEach((r,i)=>{r[3]=rows[i-1]?.[4]||'';r[5]=rows[i+1]?.[4]||''});return rows}
+pick.onchange=async()=>{
+const batch=Array.from(pick.files);pick.value='';if(!batch.length)return;
+if(batch.length>1||batch.reduce((n,f)=>n+f.size,0)>20000000){note.textContent='试用版每次限 1 个文件，最多 20 MB。';return}
+add.disabled=true;note.textContent='正在读取…';const next=[],bad=[];
+for(const f of batch)try{next.push(parse(f.name,new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer())))}catch{bad.push(f.name)}
+if(next.length){files=next;demo=false;q.value='';render()}
+note.textContent=bad.length?(next.length?'已跳过':'导入失败，仍显示原数据。请检查格式和 UTF-8 编码。')+bad.join('、'):'';
+add.disabled=false};
+function el(tag,parent,text='',cls=''){let a=document.createElement(tag);a.className=cls;a.textContent=text;parent.append(a);return a}
+function render(){
+const terms=q.value.split('|').map(t=>t.trim()).filter(Boolean).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+rx=terms.length?new RegExp('('+terms.join('|')+')','ig'):null;
+hits=files.flat().filter(r=>!rx||r[4].search(rx)>=0);
+stats.textContent='试用版 · '+(demo?'示例数据 · ':'')+files.length+' 个文件 · '+hits.length+' 处匹配';
+list.innerHTML='<div class="row head"><div>文件名</div><div>起始时间</div><div>台词与上下文</div><div>操作</div></div>';
+if(!hits.length)el('p',list,'没有匹配的台词，试试更短的关键词。');
+save.lastChild.textContent=demo?"导出示例 CSV":"完整版导出";pos=0;save.disabled=!hits.length;page()}
+function page(){
+for(const row of hits.slice(pos,pos+50)){
+const [name,t,end,a,s,b]=row,d=el('div',list,'','row'),f=el('div',d,'','name');
+f.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2h10l6 6v14H4zM14 2v6h6"/></svg>';el('span',f,name);
+el('time',d,t).title='结束 '+end;const l=el('div',d,'','line');
+if(a)el('small',l,'— '+a);
+(rx?s.split(rx):[s]).forEach((v,i)=>el(i%2?'mark':'span',l,v));
+if(b)el('small',l,'— '+b);
+const btn=el('button',d);btn.title='复制片段';const icon=btn.innerHTML='<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><rect x="2" y="8" width="13" height="14" rx="3"/><path d="M8 8V5Q8 2 11 2H19Q22 2 22 5V14Q22 17 19 17H15"/></svg>';
+btn.onclick=async()=>{const txt=name+' '+t+' → '+end+' '+s;try{await navigator.clipboard.writeText(txt);btn.textContent='✓';setTimeout(()=>btn.innerHTML=icon,1400)}catch{prompt('手动复制',txt)}};
+pos++}
+more.hidden=pos>=hits.length}
+q.maxLength=200;q.oninput=render;
+save.onclick=()=>{
+if(!demo){help.showModal();return}
+const csv="\"文件名\",\"起始时间\",\"结束时间\",\"上一句\",\"台词\",\"下一句\"\r\n\"海边日记 01.srt\",\"00:03:12,400\",\"00:03:15,400\",\"这个地方真的很安静。\",\"我最喜欢的还是夏天的海风，特别舒服。\",\"是啊，整个人都会放松下来。\"\r\n\"海边日记 01.srt\",\"00:07:26,840\",\"00:07:29,840\",\"你还记得去年吗？\",\"就是那个夏天，我们第一次来这里。\",\"当然记得，那时候天气特别好。\"\r\n\"海边日记 02.srt\",\"00:12:05,320\",\"00:12:8,320\",\"后来你为什么没再来？\",\"因为那个夏天之后，我换了工作，变得很忙。\",\"原来是这样。\"\r\n\"海边日记 03.srt\",\"00:18:47,960\",\"00:18:50,960\",\"那我们下次什么时候再来？\",\"就定在这个夏天吧，去看更蓝的海。\",\"好啊，这次一定提前安排。\"";
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));a.download='寻句示例.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+render()
+</script></html>
